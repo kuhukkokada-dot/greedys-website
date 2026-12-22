@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy's website preview</title>
+<meta name="description" content="Greedy's Cafe and Bakehouse in Vasant Kunj, Dwarka and Gurgaon. Coffee, bakes and a table for as long as you like.">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* decide before first paint whether the intro plays */
+!function(){var d=document.documentElement,p="play";try{var h=location.hash,again=/[?&]intro\b/.test(location.search)||h==="#intro",home=!/^#(menu(\/.*)?|favourites|find-us|reviews|about|new|christmas|account|checkout|staff|order\/.*)$/.test(h);if(!home||matchMedia("(prefers-reduced-motion:reduce)").matches||(!again&&sessionStorage.getItem("greedys-intro")))p="skip"}catch(e){}d.dataset.intro=p}()</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="drinks.css">
+<link rel="stylesheet" href="food.css">
+<link rel="stylesheet" href="table.css">
+<link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="cursor.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="christmas.css">
+<link rel="stylesheet" href="bar.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-page="home">
+<section class="intro" id="intro" aria-label="Greedy's"><button class="intro-skip" type="button">Skip intro</button></section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="word" viewBox="0 0 127.1 32.6"><path id="wordpath" fill="currentColor"/></symbol></svg>
+
+<div class="curtain up" id="curtain"><div class="walkman"></div><p id="load" role="status">Putting the coffee on</p><i id="bar"></i></div>
+
+<header id="top">
+  <a class="logo badge" href="#home" aria-label="Greedy's, home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.2"/><use href="#word" x="25" y="12" width="50" height="13"/><g id="badge-m"></g><path id="badge-arc" d="M17 64A36 36 0 0 0 83 64" fill="none"/><text class="badge-t"><textPath href="#badge-arc" startOffset="50%" text-anchor="middle">CAFE &amp; BAKEHOUSE</textPath></text></svg></a>
+  <span class="bar-gap"></span>
+  <nav id="nav" aria-label="Pages"><a href="#home">Home</a><a href="#about">About</a><a href="#menu">Menu</a><a href="#new" class="nav-new">What’s new</a><a href="#favourites">Favourites</a><a href="#reviews">Reviews</a><a href="#find-us" class="nav-find">Find us</a><a href="#account" class="nav-acc">Account</a></nav>
+  <span class="bar-gap"></span>
+  <button class="opts" id="opts" type="button" aria-haspopup="dialog">UI options</button>
+  <button id="burger" type="button" aria-expanded="false" aria-controls="nav">Pages</button>
+  <a class="bar-cta" href="#find-us">Find us</a>
+</header>
+
+<main>
+<section class="page" id="p-home">
+  <div class="walk" id="walk"><div class="stage">
+    <canvas id="cafe" aria-label="A 3D model of the cafe. Scroll to walk in."></canvas>
+    <img class="still" id="still" src="img/x/vk.webp" alt="The Greedy's shopfront lit up at night" hidden>
+    <div class="beats">
+      <div class="beat" data-a="-1" data-b=".085"><h1>Make yourself at home</h1><p>Coffee, bakes and a table that is yours for as long as you like. Scroll, and come on in.</p></div>
+      <div class="beat" data-a=".345" data-b=".49"><h2>Baked in our own kitchen</h2><p>Point at anything in the case to see what it is.</p></div>
+      <div class="beat" data-a=".55" data-b=".62"><h2>Nobody is counting the hours</h2><p>Bring a book. Borrow one of ours.</p></div>
+      <div class="beat" data-a=".69" data-b=".8"><h2>Your table is ready</h2><p>One cappuccino, one croissant, nowhere to be.</p><a class="btn" href="#menu">See the menu</a></div>
+      <div class="beat" data-a=".95" data-b="2"><h2>Still here at eleven</h2><p>Vasant Kunj keeps its lights on until 11 pm.</p><a class="btn" href="#find-us">Find your nearest</a></div>
+    </div>
+  </div></div>
+
+
+  <div class="home-new" id="home-new" aria-label="What’s new: Christmas at Greedy’s"></div>
+
+  <div class="rave"><img src="img/f/tiramisu.webp" alt="Tiramisu in a clear jar, dusted with cocoa" loading="lazy"><div><blockquote>One of the best tiramisus I’ve had so far</blockquote><p><a href="https://www.district.in/dining/ncr/greedys-cafe-bakehouse-vasant-kunj-new-delhi" target="_blank" rel="noopener">A guest on District</a></p><a class="btn ink" href="#reviews">See what everyone else had</a></div></div>
+</section>
+
+<section class="page" id="p-about" hidden></section>
+<section class="page" id="p-menu" hidden></section>
+<section class="page" id="p-drinks" hidden></section>
+<section class="page" id="p-food" hidden></section>
+
+<section class="page" id="p-new" hidden><h1 class="vh">What’s new at Greedy’s: Christmas</h1></section>
+
+<section class="page" id="p-favourites" hidden>
+  <h1 class="vh">Our favourites</h1>
+  <div class="favs" id="favs"><div class="stage"><canvas id="gl" aria-hidden="true"></canvas>
+    <div class="favcopy" aria-live="polite"><h2 id="fn"></h2><p id="fd"></p></div>
+    <ol id="fl"></ol></div></div>
+</section>
+
+<section class="page" id="p-find-us" hidden>
+  <h1 class="vh">Find us</h1>
+  <div class="doors" id="doors"></div>
+</section>
+
+<section class="page shop-page" id="p-account" hidden></section>
+<section class="page shop-page" id="p-checkout" hidden></section>
+<section class="page shop-page" id="p-track" hidden></section>
+<section class="page shop-page" id="p-staff" hidden></section>
+
+<section class="page" id="p-reviews" hidden>
+  <div class="wall" id="wall" tabindex="0" role="group" aria-label="Guest photos. Drag, scroll or use the arrow keys to look around."></div>
+  <div class="walltext"><h1>From your table to ours</h1><p>Drag in any direction. It never runs out.</p></div>
+</section>
+</main>
+
+<footer id="foot">
+  <div class="fgrid" id="fgrid"></div>
+  <div class="stroll"><div class="walkman" id="stroller"></div></div>
+  <svg class="big" viewBox="0 0 127.1 32.6" role="img" aria-label="Greedy's"><use href="#word"/></svg>
+</footer>
+
+<div class="tag" id="tag" aria-hidden="true"></div>
+<dialog id="ui" aria-label="Other UIs for this page"><button class="x" type="button" data-close>Close</button><div id="uiin"></div></dialog>
+<dialog id="dish" aria-label="Dish"><div id="dishin"></div><button class="x" type="button" data-close>Close</button></dialog>
+
+<script src="data.js"></script>
+<script src="menu.js"></script>
+<script src="bake.js"></script>
+<script src="order-config.js"></script>
+<script src="order.js"></script>
+<script src="table.js"></script>
+<script src="drinks.js"></script>
+<script src="food.js"></script>
+<script src="map.js"></script>
+<script src="shop.js"></script>
+<script src="christmas-art.js"></script>
+<script src="christmas.js"></script>
+<script src="about.js"></script>
+<script src="gsap.min.js"></script>
+<script src="cursor.js"></script>
+<script src="intro.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

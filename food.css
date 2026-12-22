@@ -1,0 +1,107 @@
+/* The food screen: one dish sits on its giant name. Scroll and it spins a full turn while a clock hand
+   swaps it for the next one, the page floods with the new colour and the loose pieces fly out and back.
+   --D is how wide the dish is and --cy how far down its middle sits; everything else is measured from those. */
+.cr-track{position:relative;height:calc(100svh + var(--stops,0)*100svh)}
+.crosta{--ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.5,0,.75,0);--D:min(53svh,41vw);--cy:49.5svh;--R:calc(var(--D)/2 + 58px);--gap:35deg;--sx:1;--sy:1;--mx:0;--my:0;--spin:0deg;--sweep:361deg;--flood:1;--pulse:1;--edge:var(--g);
+  position:sticky;top:0;height:100svh;min-height:600px;overflow:clip;isolation:isolate;color:var(--ink);transition:color .8s var(--ease)}
+.crosta button{color:inherit;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.crosta :focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.cr-flood{position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 50% var(--cy),var(--a) 0%,var(--b) 38%,var(--c) 100%)}
+.cr-flood-in{clip-path:circle(calc(var(--flood)*150vmax) at 50% var(--cy))}
+
+/* categories */
+.cr-cats{position:absolute;z-index:7;top:82px;left:0;right:0;margin:0 auto;width:max-content;display:flex;gap:2px;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 13%,transparent);white-space:nowrap;max-width:calc(100% - 2*var(--edge));overflow-x:auto;scrollbar-width:none}.cr-cats::-webkit-scrollbar{display:none}
+.cr-cats a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px;text-decoration:none;transition:background-color .25s,color .25s}
+.cr-cats a:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}.cr-cats a[aria-current]{background:var(--ink);color:var(--paper)}
+.crosta svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* the giant word */
+.cr-words{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cr-word{position:absolute;left:0;right:0;top:var(--cy);transform:translateY(-57%);text-align:center;white-space:nowrap;font-family:var(--disp);font-variation-settings:"SOFT" 100,"opsz" 144;font-weight:900;font-size:min(calc(172vw/var(--len)),44svh);line-height:1;letter-spacing:-.045em}
+.cr-word span{display:inline-block;opacity:0;transform:translateY(38%) rotate(7deg)}
+.cr-word.is-on span{opacity:1;transform:none;transition:transform .95s var(--ease),opacity .5s;transition-delay:calc(var(--li)*34ms + 300ms)}
+.cr-word.is-off span{opacity:0;transform:translateY(-34%) rotate(-6deg);transition:transform .55s var(--ease-in),opacity .4s;transition-delay:calc(var(--li)*16ms)}
+
+/* loose pieces: each has a home, and waits far outside along the same line */
+.cr-scatter{position:absolute;left:50%;top:var(--cy);width:0;height:0;pointer-events:none}
+.cr-top{--k:2.8;position:absolute;z-index:2;left:0;top:0;width:calc(var(--s)*var(--D));height:calc(var(--s)*var(--D));margin:calc(var(--s)*var(--D)/-2) 0 0 calc(var(--s)*var(--D)/-2);opacity:0;transform:translate3d(calc(var(--x)*var(--D)*var(--sx)*var(--k)),calc(var(--y)*var(--D)*var(--sy)*var(--k)),0) rotate(calc(var(--r) + 150deg)) scale(.6);transition:transform .85s var(--ease-in),opacity .3s .55s;transition-delay:calc(var(--n)*22ms),calc(var(--n)*22ms + 500ms);will-change:transform}
+.cr-scatter.front{z-index:4}.cr-scatter.back{z-index:2}
+.cr-top.is-on{--k:1;opacity:1;transform:translate3d(calc(var(--x)*var(--D)*var(--sx)),calc(var(--y)*var(--D)*var(--sy)),0) rotate(var(--r)) scale(1);transition:transform 1.15s var(--ease),opacity .4s;transition-delay:calc(var(--n)*45ms + 380ms)}
+.cr-par{display:block;width:100%;height:100%;transform:translate3d(calc(var(--mx)*var(--d)*-26px),calc(var(--my)*var(--d)*-18px),0)}
+.cr-par img{display:block;width:100%;height:100%;object-fit:contain;filter:blur(var(--bl)) drop-shadow(0 calc(var(--D)*.025) calc(var(--D)*.025) #0000004d);animation:cr-bob calc(5s + var(--n)*.6s) ease-in-out calc(var(--n)*-.9s) infinite alternate}
+@keyframes cr-bob{from{transform:translateY(-5%) rotate(-3deg)}to{transform:translateY(5%) rotate(4deg)}}
+
+/* the dish */
+.cr-pies{position:absolute;z-index:3;left:50%;top:var(--cy);width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;animation:cr-arrive 1.4s var(--ease) both}
+.cr-pies:active{cursor:grabbing}
+@keyframes cr-arrive{from{opacity:0;transform:scale(.72) rotate(-70deg)}to{opacity:1;transform:none}}
+.cr-shadow{position:absolute;inset:16% 4% 2%;border-radius:50%;background:#0009;filter:blur(calc(var(--D)*.075));opacity:.42}
+.cr-pie{position:absolute;inset:-25%}.cr-pie.is-in{z-index:1}
+.cr-pie.is-in{-webkit-mask-image:conic-gradient(from 0deg,#000 0 calc(var(--sweep) - .5deg),transparent var(--sweep) 360deg);mask-image:conic-gradient(from 0deg,#000 0 calc(var(--sweep) - .5deg),transparent var(--sweep) 360deg)}
+.cr-pie.is-out{-webkit-mask-image:conic-gradient(from 0deg,transparent 0 calc(var(--sweep) - .5deg),#000 var(--sweep) 360deg);mask-image:conic-gradient(from 0deg,transparent 0 calc(var(--sweep) - .5deg),#000 var(--sweep) 360deg)}
+[data-dir="-1"] .cr-pie.is-in{-webkit-mask-image:conic-gradient(from 0deg,transparent 0 calc(360deg - var(--sweep)),#000 calc(360.5deg - var(--sweep)) 360deg);mask-image:conic-gradient(from 0deg,transparent 0 calc(360deg - var(--sweep)),#000 calc(360.5deg - var(--sweep)) 360deg)}
+[data-dir="-1"] .cr-pie.is-out{-webkit-mask-image:conic-gradient(from 0deg,#000 0 calc(360deg - var(--sweep)),transparent calc(360.5deg - var(--sweep)) 360deg);mask-image:conic-gradient(from 0deg,#000 0 calc(360deg - var(--sweep)),transparent calc(360.5deg - var(--sweep)) 360deg)}
+.cr-spin{position:absolute;inset:0;transform:rotate(var(--spin)) scale(var(--pulse));will-change:transform}
+.cr-spin>*{position:absolute;left:14%;top:14%;width:72%;height:72%;max-width:none;object-fit:contain;pointer-events:none}
+.solo .cr-spin>*{left:18.5%;top:18.5%;width:63%;height:63%}
+.crosta.wide{--gap:45deg}
+.plated{overflow:visible;fill:none;stroke:#143a63;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+
+/* the dial */
+.cr-dial{position:absolute;z-index:5;left:50%;top:var(--cy);width:0;height:0}
+.cr-ring{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(calc(var(--turn)*var(--gap)));transition:transform 1.2s var(--ease)}
+.crosta .cr-stop{position:absolute;left:0;top:0;padding:8px 10px;white-space:nowrap;font-size:16px;font-weight:550;opacity:calc(.8 - (var(--away) - 1)*.5);transform:translate(-50%,-50%) rotate(calc(var(--i)*var(--gap)*-1)) translateY(var(--R));transition:opacity .7s var(--ease),font-size .5s var(--ease)}
+.crosta .cr-stop:hover{opacity:1}.crosta .cr-stop.is-on{opacity:1;font-family:var(--ital);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.cr-ticks{--S:calc(var(--R)*2 - 58px);position:absolute;left:calc(var(--S)/-2);top:calc(var(--S)/-2);width:var(--S);height:var(--S);opacity:.5;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 52%,#000 86%);mask-image:linear-gradient(to bottom,transparent 52%,#000 86%)}
+.cr-ticks i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -.3deg,currentColor 0 .6deg,transparent .6deg 5deg);-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask-image:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));transform:rotate(calc(var(--turn)*var(--gap)));transition:transform 1.2s var(--ease)}
+
+/* what it is */
+.cr-info{position:absolute;z-index:5;left:var(--edge);bottom:clamp(22px,5svh,52px);width:min(350px,26vw)}
+.cr-info>*{animation:cr-rise .8s var(--ease) both}.cr-info>:nth-child(1){animation-delay:.35s}.cr-info>:nth-child(2){animation-delay:.42s}.cr-info>:nth-child(3){animation-delay:.5s}.cr-info>:nth-child(4){animation-delay:.58s}
+@keyframes cr-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cr-count{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:15px}.cr-count b{font:500 42px/1 var(--disp);letter-spacing:-.03em}
+.cr-name{font-size:clamp(28px,2.5vw,42px)!important;line-height:1!important;font-weight:500!important}
+.cr-line{margin:10px 0 0;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);font-size:17px;line-height:1.42;text-wrap:pretty}
+.cr-notes{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.cr-notes li{padding:5px 13px;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:99px;font-size:15px;font-weight:550}
+.cr-bread{margin-top:14px}.cr-bread p{font-size:15px;font-weight:600;margin-bottom:6px}.cr-bread div{display:flex;flex-wrap:wrap;gap:6px}
+.crosta .cr-bread button{min-height:38px;padding:0 13px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);font-size:15px;font-weight:600;transition:background-color .25s,color .25s}.crosta .cr-bread button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* how to buy it */
+.cr-buy{position:absolute;z-index:5;right:var(--edge);bottom:clamp(22px,5svh,52px);width:min(290px,24vw)}
+.cr-sizes{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);border-radius:99px;transition:border-color .8s var(--ease)}
+.cr-thumb{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:99px;background:var(--ink);transition:transform .55s var(--ease),background-color .8s var(--ease)}.is-non .cr-thumb{transform:translateX(100%)}
+.crosta .cr-sizes button{position:relative;min-height:42px;border-radius:99px;font-size:15px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;transition:color .4s var(--ease)}.crosta .cr-sizes [aria-checked=true]{color:var(--paper)}
+.cr-price.soon{font:500 27px/1.15 var(--disp);letter-spacing:-.02em}
+.cr-kind{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600}
+.vm{width:20px;height:20px;flex:none;background:#fff;border:2px solid #0b8a45;border-radius:4px;display:grid;place-items:center}.vm::after{content:"";width:9px;height:9px;border-radius:50%;background:#0b8a45}
+.vm.n{border-color:#8a3b1c}.vm.n::after{border-radius:0;width:11px;background:#8a3b1c;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cr-price{display:flex;align-items:baseline;gap:12px;margin:14px 0 14px;animation:cr-rise .6s var(--ease) both}.cr-price b{font:500 60px/.95 var(--disp);letter-spacing:-.035em}.cr-price span{font-size:16px}
+.crosta .cr-add{display:flex;align-items:center;justify-content:space-between;width:100%;height:56px;padding:0 22px 0 26px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:700;transition:background-color .8s var(--ease),color .8s var(--ease),transform .3s var(--ease)}
+.crosta .cr-add:hover{transform:translateY(-2px)}.crosta .cr-add:active{transform:scale(.97)}.cr-add svg{transition:transform .4s var(--ease)}.cr-add:hover svg{transform:translateX(5px)}
+.cr-hint{position:absolute;z-index:5;left:0;right:0;bottom:clamp(12px,2.4svh,24px);text-align:center;font-size:15px;font-weight:550;pointer-events:none}
+.cr-hint i{display:block;width:1px;height:16px;margin:0 auto 5px;background:currentColor;transform-origin:50% 0;animation:cr-drip 1.8s var(--ease) infinite}
+@keyframes cr-drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* header over the food screen takes the dish's own ink */
+body[data-page=food] header{color:var(--fi,#143a63)}body[data-page=food] header.foot{color:#fff}body[data-page=food] header::before{display:none}
+body[data-page=food] .sc-bag{display:flex}body[data-page=food] .opts{display:none}
+
+@media(max-width:1180px){.cr-name{font-size:26px!important}.cr-price b{font-size:46px}}
+@media(max-height:720px) and (min-width:761px){.cr-notes,.cr-count{display:none}.cr-price b{font-size:46px}.cr-price{margin:10px 0}}
+@media(max-width:900px){body[data-page=food] .sc-bag{margin-left:auto;margin-right:14px}}
+@media(max-width:760px){
+  .crosta.wide{--gap:52deg}
+  .crosta{--D:min(80vw,37svh);--cy:39.5svh;--R:calc(var(--D)/2 + 36px);--gap:42deg;--sx:.6;--sy:1.02;--edge:16px;min-height:0}
+  .cr-cats{top:72px;width:auto;margin:0;max-width:none;border-radius:0;background:none;padding:0 16px;gap:6px}.cr-cats a{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+  .cr-hint,.cr-count{display:none}
+  .cr-word{top:calc(var(--cy) - var(--D)/2);transform:translateY(-50%);font-size:min(calc(170vw/var(--len)),12svh)}
+  .crosta .cr-stop{font-size:15px;opacity:calc(.8 - (var(--away) - 1)*.8)}.crosta .cr-stop.is-on{font-size:20px}
+  .cr-info{left:20px;right:20px;bottom:auto;top:calc(var(--cy) + var(--R) + 22px);width:auto;text-align:center}
+  .cr-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cr-line{margin:0;padding:0;border:0;font-size:16px;line-height:1.35}.cr-notes{justify-content:center;margin-top:10px}.cr-notes li{padding:4px 11px}
+  .cr-bread{margin-top:8px}.cr-bread p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cr-bread div{justify-content:center}
+  .cr-buy{left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px}
+  .cr-price.soon{font-size:20px}.cr-price{margin:0;flex-direction:column;align-items:flex-end;gap:1px}.cr-price b{font-size:34px}.cr-price span{font-size:15px}.crosta .cr-add{grid-column:1/-1;height:52px}
+}
+@media(max-width:760px) and (max-height:740px){.cr-notes{display:none}.has-bread .cr-line{display:none}}
+@media(prefers-reduced-motion:reduce){.cr-pies,.cr-par img,.cr-info>*,.cr-price,.cr-hint i{animation:none}.cr-top,.cr-word span,.cr-ring,.cr-ticks i{transition-duration:.01s!important;transition-delay:0s!important}}
