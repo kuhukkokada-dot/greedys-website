@@ -2,7 +2,7 @@
    A line is {n name, note, u unit price (0 = no price yet), q how many, big picture, k how it sits, c its colour}
    k: own = the photo has its own plate, bare = needs a plate under it, glass = a glass on a saucer */
 (()=>{
-const KEY='greedys-table',RS=n=>'₹'+n.toLocaleString('en-IN'),MAX=20,BOX={own:1.08,bare:.66,glass:1.02},CLOTH=.86;
+const KEY='greedys-table',RS=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}),MAX=20,BOX={own:1.08,bare:.66,glass:1.02},CLOTH=.86;
 const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},id=r=>r.n+'|'+r.note+'|'+r.u,ease=t=>1-(1-t)**4;
 let H,D,room,stage,disc,btn,bag=[],last=null,sel='',spin=0,vel=0,raf=0,shown=0,cnt=0,opened=false,leaving=false,after=null,seats=new Map(),spun=false;
 /* the table is kept in localStorage, so it survives a refresh and moving between pages (it used to last one tab only) */
